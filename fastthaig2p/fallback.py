@@ -36,6 +36,8 @@ _VOWEL_MAP = [
     ("a", "a"), ("i", "i"), ("u", "u"), ("x", "ɛ"), ("e", "e"),
     ("o", "o"), ("O", "ɔ"), ("@", "ɤ"), ("U", "ɯ"),
 ]
+_VOWEL_DICT = dict(_VOWEL_MAP)
+_VOWEL_RE = re.compile("|".join(re.escape(old) for old, _ in _VOWEL_MAP))
 
 
 def _tltk_syllable_to_ipa(syl: str) -> str:
@@ -48,8 +50,8 @@ def _tltk_syllable_to_ipa(syl: str) -> str:
     result = syl
     for old, new in _CONSONANT_MAP:
         result = result.replace(old, new)
-    for old, new in _VOWEL_MAP:
-        result = result.replace(old, new)
+    # One pass, so an output is never matched again ("iia" -> "ia̯" must not become "ia̯̯" via "ia").
+    result = _VOWEL_RE.sub(lambda m: _VOWEL_DICT[m.group(0)], result)
 
     # Add unreleased mark to final stops
     if result and result[-1] in "ktp":
