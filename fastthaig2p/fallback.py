@@ -37,7 +37,8 @@ _VOWEL_MAP = [
     ("o", "o"), ("O", "ɔ"), ("@", "ɤ"), ("U", "ɯ"),
 ]
 _VOWEL_DICT = dict(_VOWEL_MAP)
-_VOWEL_RE = re.compile("|".join(re.escape(old) for old, _ in _VOWEL_MAP))
+# Longest first, so alternation never stops at a prefix ("ia" inside "iia").
+_VOWEL_RE = re.compile("|".join(re.escape(old) for old in sorted(_VOWEL_DICT, key=len, reverse=True)))
 
 
 def _tltk_syllable_to_ipa(syl: str) -> str:
